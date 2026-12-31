@@ -3,8 +3,7 @@
 from pathlib import Path
 import pandas as pd
 
-from src.build_mart import MART_OUTPUT_PATH
-from src.db import get_connection
+from src.db import MART_OUTPUT_PATH, get_connection
 
 
 def load_mart(mart_path: Path = MART_OUTPUT_PATH) -> pd.DataFrame:

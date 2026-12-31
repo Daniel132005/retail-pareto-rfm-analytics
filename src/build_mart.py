@@ -3,13 +3,12 @@
 from pathlib import Path
 import pandas as pd
 
-from src.db import PROCESSED_DATA_DIR, PROJECT_ROOT, RAW_DATA_DIR, get_connection
+from src.db import MART_OUTPUT_PATH, PROJECT_ROOT, RAW_DATA_DIR, get_connection
 from src.download_data import RAW_CSV_FILENAME
 
 
 SQL_FILE = PROJECT_ROOT / "sql" / "build_retail_mart.sql"
 RAW_CSV_PATH = RAW_DATA_DIR / RAW_CSV_FILENAME
-MART_OUTPUT_PATH = PROCESSED_DATA_DIR / "retail_mart.parquet"
 
 
 def build_retail_mart(
