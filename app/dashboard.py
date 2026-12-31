@@ -291,7 +291,7 @@ with col_p1:
         margin=dict(l=20, r=20, t=45, b=20),
         height=360,
     )
-    st.plotly_chart(fig_pc, use_container_width=True)
+    st.plotly_chart(fig_pc, width="stretch")
 
 with col_p2:
     fig_pp = go.Figure()
@@ -322,7 +322,7 @@ with col_p2:
         margin=dict(l=20, r=20, t=45, b=20),
         height=360,
     )
-    st.plotly_chart(fig_pp, use_container_width=True)
+    st.plotly_chart(fig_pp, width="stretch")
 
 # Section 2: Cancellations Impact
 st.markdown('<div class="section-header">2. Impacto de Cancelaciones por Mes, País y Producto</div>', unsafe_allow_html=True)
@@ -360,7 +360,7 @@ with col_c1:
         margin=dict(l=20, r=20, t=55, b=20),
         height=370,
     )
-    st.plotly_chart(fig_m, use_container_width=True)
+    st.plotly_chart(fig_m, width="stretch")
 
 with col_c2:
     top_cancel_display = cancelled_products.copy()
@@ -381,7 +381,7 @@ with col_c2:
         margin=dict(l=20, r=20, t=45, b=20),
         height=370,
     )
-    st.plotly_chart(fig_cp, use_container_width=True)
+    st.plotly_chart(fig_cp, width="stretch")
 
 with st.expander("Ver desglose por país (mercados con ≥ £20k brutos)"):
     st.dataframe(
@@ -393,7 +393,7 @@ with st.expander("Ver desglose por país (mercados con ≥ £20k brutos)"):
                 "cancellation_rate_pct": "{:.2f}%",
             }
         ),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
@@ -434,7 +434,7 @@ with col_r1:
         margin=dict(l=20, r=40, t=45, b=20),
         height=370,
     )
-    st.plotly_chart(fig_rfm, use_container_width=True)
+    st.plotly_chart(fig_rfm, width="stretch")
 
 with col_r2:
     st.dataframe(
@@ -468,7 +468,7 @@ with col_r2:
                 "Gasto Med. (£)": "£{:,.0f}",
             }
         ),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
         height=370,
     )
