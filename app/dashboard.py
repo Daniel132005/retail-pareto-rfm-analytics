@@ -420,6 +420,9 @@ with tab_cancel:
             labels={"cancelled_revenue": "Monto Cancelado (£)", "label": "", "cancellation_rate_pct": "% Cancelado"},
             title="Top 10 Productos por Monto Cancelado",
         )
+        fig_cp.update_traces(
+            hovertemplate="<b>%{y}</b><br>Monto Cancelado: £%{x:,.2f}<br>% Cancelado: %{marker.color:.2f}%<extra></extra>"
+        )
         fig_cp.update_layout(
             plot_bgcolor="#FFFFFF",
             paper_bgcolor="#FFFFFF",
