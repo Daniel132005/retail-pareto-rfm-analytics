@@ -608,8 +608,8 @@ with tab_insights:
         ("3. Datos", "1,027,015 registros limpios de venta y devolución (2009–2011) consolidados desde el libro Excel de UCI, deduplicados en DuckDB y validados con pytest."),
         ("4. Análisis", "Se eliminaron 34,335 duplicados del solapamiento entre hojas, se separaron productos de catálogo de cargos operativos (POST, DOT, AMAZONFEE) y se calcularon curvas Pareto 80/20, tasa de cancelación y puntajes RFM por quintiles."),
         ("5. Hallazgos", "(1) El 23.7% de los clientes y el 22.1% de los productos concentran el 80% del ingreso neto. (2) Se pierden £1.46M (7.15% del bruto) en cancelaciones, con £245.9k concentrados en solo 2 productos. (3) Los Campeones (22.8%) aportan el 68.7% del ingreso, mientras 1,495 clientes En Riesgo / No Podemos Perderlos (£2.06M) llevan >330 días sin comprar."),
-        ("6. Recomendación", "Implementar fidelización VIP para los 1,332 clientes Campeones, alertas preventivas para pedidos anómalos de alto volumen y campaña de reactivación dirigida al grupo No Podemos Perderlos (267 clientes con £2,117 de gasto mediano)."),
-        ("7. Aprendizajes", "Sin deduplicar el solapamiento anual ni separar cargos administrativos de productos reales, las métricas de catálogo y Pareto se distorsionan. Próxima iteración: análisis de cohortes mensuales y afinidad de productos."),
+        ("6. Recomendación", "Proteger el 68.7% de la facturación con condiciones mayoristas y reposición prioritaria para los 1,332 clientes Campeones; lanzar una campaña de reactivación con incentivos por volumen para los 267 clientes de alto valor inactivos (No Podemos Perderlos, £1.00M históricos); e incorporar validación previa en pedidos de volumen inusual para frenar cancelaciones masivas."),
+        ("7. Aprendizajes", "Sin eliminar el solapamiento entre hojas del Excel ni separar cargos administrativos (POST, DOT, AMAZONFEE) de productos reales, el catálogo y las métricas Pareto se distorsionan por completo."),
     ]
     for title, body in sections:
         st.markdown(

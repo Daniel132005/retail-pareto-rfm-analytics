@@ -29,13 +29,12 @@ Online Retail II recoge dos años de transacciones reales de una distribuidora/c
 3. **Los Champions sostienen el negocio, pero hay £2.06M en riesgo:** Los **Champions** (`1,332` clientes, **22.76%**) aportan el **68.67%** del ingreso (**£11.72M**, mediana de 11 compras). En el extremo opuesto, **At Risk** y **Cant Lose Them** agrupan a **1,495 clientes** (**25.54%**) que generaron **£2.06M (12.09%)** pero acumulan una mediana de **334–396 días** sin comprar.
 
 ### 6. Recomendación
-1. **Fidelización VIP y acuerdos mayoristas para el 23% clave:** Priorizar al segmento *Champions* (`1,332` cuentas) con beneficios por volumen y reposición anticipada, protegiendo el **68.7%** de la facturación.
-2. **Validación preventiva de pedidos atípicos y campaña de reactivación:** Implementar alertas de aprobación para órdenes de volumen anómalo (evitando cancelaciones como las de `23843` y `23166`) y lanzar una campaña de reactivación focalizada en los `267` clientes *Cant Lose Them* (gasto mediano de **£2,117** y 6 compras históricas).
+1. **Proteger el núcleo de ingresos (Campeones):** Establecer condiciones mayoristas y reposición prioritaria para los `1,332` clientes *Campeones*, resguardando el **68.7%** de la facturación.
+2. **Reactivación de alto valor y control de anulaciones:** Lanzar una campaña con incentivos por volumen para los `267` clientes *No Podemos Perderlos* (**£1.00M** históricos) e incorporar validación previa en pedidos de volumen inusual para evitar cancelaciones masivas como las de `23843` y `23166`.
 
 ### 7. Aprendizajes
 - **Los solapamientos en archivos fuente inflan métricas si no se deduplican:** Las dos hojas del Excel de UCI comparten 9 días de diciembre de 2010 (`34,335` filas repetidas); deduplicar en SQL antes de agregar fue indispensable.
-- **Separar SKUs de catálogo de cargos operativos evita sesgos:** Códigos como `DOT`, `POST`, `AMAZONFEE` o `M` distorsionan el análisis de productos y Pareto si no se filtran con expresiones regulares.
-- **Próxima iteración:** Incorporar análisis de cohortes mensuales de retención y afinidad de productos (Market Basket Analysis) para diseñar paquetes de reactivación.
+- **Separar productos de catálogo de cargos operativos evita sesgos:** Códigos como `DOT`, `POST`, `AMAZONFEE` o `M` distorsionan el análisis de productos y Pareto si no se filtran con expresiones regulares.
 
 ---
 
