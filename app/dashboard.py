@@ -219,12 +219,12 @@ top_p_pct = pareto_p["is_top_80"].mean() * 100
 
 # Hero header
 st.markdown('<div class="eyebrow">UCI ONLINE RETAIL II · DUCKDB + STREAMLIT · 2009–2011</div>', unsafe_allow_html=True)
-st.markdown('<h1 class="hero-title">Concentración Comercial, Cancelaciones y RFM</h1>', unsafe_allow_html=True)
+st.markdown('<h1 class="hero-title">Concentración de Ventas, Cancelaciones y Clientes</h1>', unsafe_allow_html=True)
 st.markdown(
     '<p class="hero-subtitle">'
-    'Análisis end-to-end sobre <strong>1,027,015</strong> líneas transaccionales deduplicadas (2009–2011). '
-    'Evaluamos qué porcentaje de clientes y SKUs concentra el 80% de los ingresos netos, '
-    'cuánto ingreso se pierde por cancelaciones y cómo priorizar la cartera mediante segmentación RFM.'
+    'Análisis comercial sobre <strong>1,027,015</strong> registros limpios de venta y devolución (2009–2011, ya sin duplicados ni errores). '
+    'Respondemos qué porcentaje de clientes y productos genera el 80% de los ingresos netos, '
+    'cuánto dinero se pierde por cancelaciones y qué grupos de clientes conviene priorizar según su comportamiento de compra (RFM).'
     '</p>',
     unsafe_allow_html=True,
 )
@@ -257,9 +257,9 @@ with c3:
     st.markdown(
         f"""
         <div class="kpi-card">
-            <div class="kpi-label">Pareto 80% Clientes</div>
+            <div class="kpi-label">80% Ingresos · Clientes</div>
             <div class="kpi-value">{top_c_pct:.1f}%</div>
-            <div class="kpi-delta">{int(pareto_c['is_top_80'].sum()):,} de {len(pareto_c):,} clientes identificados</div>
+            <div class="kpi-delta">{int(pareto_c['is_top_80'].sum()):,} de {len(pareto_c):,} clientes con ID</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -268,22 +268,22 @@ with c4:
     st.markdown(
         f"""
         <div class="kpi-card">
-            <div class="kpi-label">Pareto 80% Productos</div>
+            <div class="kpi-label">80% Ingresos · Productos</div>
             <div class="kpi-value">{top_p_pct:.1f}%</div>
-            <div class="kpi-delta">{int(pareto_p['is_top_80'].sum()):,} de {len(pareto_p):,} SKUs activos</div>
+            <div class="kpi-delta">{int(pareto_p['is_top_80'].sum()):,} de {len(pareto_p):,} productos activos</div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
 tab_pareto, tab_cancel, tab_rfm, tab_insights = st.tabs(
-    ["📊 Pareto 80/20", "❌ Cancelaciones", "🎯 Segmentación RFM", "💡 Conclusiones"]
+    ["📊 Concentración 80/20", "❌ Cancelaciones", "🎯 Grupos de Clientes (RFM)", "💡 Conclusiones"]
 )
 
 with tab_pareto:
-    st.markdown('<div class="section-header">Concentración Pareto (80/20) en Clientes y Productos</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header">Concentración 80/20 (Pareto) en Clientes y Productos</div>', unsafe_allow_html=True)
     st.markdown(
-        '<div class="section-caption">Curva acumulada de ingresos netos para clientes identificados y SKUs de catálogo.</div>',
+        '<div class="section-caption">Qué porcentaje de clientes y de productos explica el 80% de los ingresos netos del negocio.</div>',
         unsafe_allow_html=True,
     )
 
