@@ -1,0 +1,500 @@
+"""Editorial-style executive dashboard for Online Retail II Analytics."""
+
+from pathlib import Path
+import sys
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+import streamlit as st
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+MART_OUTPUT_PATH = PROJECT_ROOT / "data" / "processed" / "retail_mart.parquet"
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.analysis import (
+    get_country_cancellation_impact,
+    get_executive_kpis,
+    get_monthly_revenue_trend,
+    get_pareto_customers,
+    get_pareto_products,
+    get_rfm_summary,
+    get_top_cancelled_products,
+)
+
+
+st.set_page_config(
+    page_title="Online Retail II · Pareto, Cancelaciones y RFM",
+    page_icon="🧾",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
+
+EDITORIAL_CSS = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #1A1D1A;
+}
+
+.stApp {
+    background-color: #F7F6F2;
+}
+
+#MainMenu, footer, header[data-testid="stHeader"], [data-testid="stSidebarCollapsedControl"] {
+    visibility: hidden;
+    display: none;
+}
+
+.block-container {
+    padding-top: 2.2rem;
+    padding-bottom: 2.5rem;
+    max-width: 1240px;
+}
+
+.eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #5C615B;
+    margin-bottom: 0.4rem;
+}
+
+.hero-title {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 2.65rem;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: #121512;
+    margin: 0 0 0.6rem 0;
+}
+
+.hero-subtitle {
+    font-size: 1rem;
+    color: #4A4E49;
+    max-width: 72ch;
+    line-height: 1.5;
+    margin-bottom: 1.4rem;
+}
+
+.kpi-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E2DC;
+    border-top: 2.5px solid #1A1D1A;
+    border-radius: 10px;
+    padding: 1.1rem 1.2rem;
+    height: 100%;
+}
+
+.kpi-card.alert-top {
+    border-top-color: #B4430B;
+}
+
+.kpi-card.green-top {
+    border-top-color: #0E4B38;
+}
+
+.kpi-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #6B706A;
+    margin-bottom: 0.4rem;
+}
+
+.kpi-value {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 1.95rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: #121512;
+    margin-bottom: 0.35rem;
+}
+
+.kpi-delta {
+    font-size: 0.82rem;
+    color: #5C615B;
+}
+
+.section-header {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #121512;
+    margin-top: 1.6rem;
+    margin-bottom: 0.25rem;
+}
+
+.section-caption {
+    font-size: 0.92rem;
+    color: #5C615B;
+    margin-bottom: 1rem;
+}
+
+.insight-box {
+    background: #FFFFFF;
+    border: 1px solid #E5E2DC;
+    border-left: 3.5px solid #0E4B38;
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 0.8rem;
+}
+
+.insight-box.alert {
+    border-left-color: #B4430B;
+}
+</style>
+"""
+
+st.markdown(EDITORIAL_CSS, unsafe_allow_html=True)
+
+
+@st.cache_data(show_spinner=False)
+def load_dashboard_data() -> dict:
+    """Load all pre-aggregated analytical datasets."""
+    return {
+        "kpis": get_executive_kpis(MART_OUTPUT_PATH),
+        "pareto_customers": get_pareto_customers(MART_OUTPUT_PATH),
+        "pareto_products": get_pareto_products(MART_OUTPUT_PATH),
+        "monthly": get_monthly_revenue_trend(MART_OUTPUT_PATH),
+        "countries": get_country_cancellation_impact(MART_OUTPUT_PATH),
+        "cancelled_products": get_top_cancelled_products(MART_OUTPUT_PATH, top_n=10),
+        "rfm_summary": get_rfm_summary(MART_OUTPUT_PATH),
+    }
+
+
+def format_gbp(value: float) -> str:
+    """Format monetary values in GBP."""
+    if value >= 1_000_000:
+        return f"£{value / 1_000_000:.2f}M"
+    if value >= 1_000:
+        return f"£{value / 1_000:.1f}k"
+    return f"£{value:,.0f}"
+
+
+if not MART_OUTPUT_PATH.exists():
+    st.error("No se encontró `data/processed/retail_mart.parquet`. Ejecuta `python -m src.build_mart`.")
+    st.stop()
+
+data = load_dashboard_data()
+kpis = data["kpis"]
+pareto_c = data["pareto_customers"]
+pareto_p = data["pareto_products"]
+monthly = data["monthly"]
+countries = data["countries"]
+cancelled_products = data["cancelled_products"]
+rfm_summary = data["rfm_summary"]
+
+top_c_pct = pareto_c["is_top_80"].mean() * 100
+top_p_pct = pareto_p["is_top_80"].mean() * 100
+
+# Hero header
+st.markdown('<div class="eyebrow">UCI ONLINE RETAIL II · DUCKDB + STREAMLIT · 2009–2011</div>', unsafe_allow_html=True)
+st.markdown('<h1 class="hero-title">Concentración Comercial, Cancelaciones y RFM</h1>', unsafe_allow_html=True)
+st.markdown(
+    '<p class="hero-subtitle">'
+    'Análisis end-to-end sobre <strong>1,027,015</strong> líneas transaccionales deduplicadas (2009–2011). '
+    'Evaluamos qué porcentaje de clientes y SKUs concentra el 80% de los ingresos netos, '
+    'cuánto ingreso se pierde por cancelaciones y cómo priorizar la cartera mediante segmentación RFM.'
+    '</p>',
+    unsafe_allow_html=True,
+)
+
+# KPI Row
+c1, c2, c3, c4 = st.columns(4)
+with c1:
+    st.markdown(
+        f"""
+        <div class="kpi-card green-top">
+            <div class="kpi-label">Ingresos Netos</div>
+            <div class="kpi-value">{format_gbp(kpis['net_revenue'])}</div>
+            <div class="kpi-delta">Bruto: {format_gbp(kpis['gross_revenue'])} ({kpis['sales_invoices']:,} facturas)</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+with c2:
+    st.markdown(
+        f"""
+        <div class="kpi-card alert-top">
+            <div class="kpi-label">Pérdida por Cancelaciones</div>
+            <div class="kpi-value">{format_gbp(kpis['cancelled_revenue'])}</div>
+            <div class="kpi-delta">{kpis['cancellation_rate_pct']:.2f}% del bruto ({kpis['cancelled_invoices']:,} notas C)</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+with c3:
+    st.markdown(
+        f"""
+        <div class="kpi-card">
+            <div class="kpi-label">Pareto 80% Clientes</div>
+            <div class="kpi-value">{top_c_pct:.1f}%</div>
+            <div class="kpi-delta">{int(pareto_c['is_top_80'].sum()):,} de {len(pareto_c):,} clientes identificados</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+with c4:
+    st.markdown(
+        f"""
+        <div class="kpi-card">
+            <div class="kpi-label">Pareto 80% Productos</div>
+            <div class="kpi-value">{top_p_pct:.1f}%</div>
+            <div class="kpi-delta">{int(pareto_p['is_top_80'].sum()):,} de {len(pareto_p):,} SKUs activos</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+# Section 1: Pareto 80/20
+st.markdown('<div class="section-header">1. Concentración Pareto (80/20) en Clientes y Productos</div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="section-caption">Curva acumulada de ingresos netos para clientes identificados y SKUs de catálogo.</div>',
+    unsafe_allow_html=True,
+)
+
+col_p1, col_p2 = st.columns(2)
+
+with col_p1:
+    fig_pc = go.Figure()
+    fig_pc.add_trace(
+        go.Scatter(
+            x=pareto_c["cum_customers_pct"],
+            y=pareto_c["cum_revenue_pct"],
+            mode="lines",
+            name="Clientes",
+            line=dict(color="#0E4B38", width=3),
+            fill="tozeroy",
+            fillcolor="rgba(14, 75, 56, 0.08)",
+        )
+    )
+    fig_pc.add_hline(y=80, line_dash="dot", line_color="#B4430B", annotation_text="80% ingresos")
+    fig_pc.add_vline(
+        x=top_c_pct,
+        line_dash="dot",
+        line_color="#B4430B",
+        annotation_text=f"{top_c_pct:.1f}% clientes",
+    )
+    fig_pc.update_layout(
+        title="Curva Pareto · Clientes",
+        xaxis_title="% acumulado de clientes",
+        yaxis_title="% acumulado de ingresos netos",
+        plot_bgcolor="#FFFFFF",
+        paper_bgcolor="#FFFFFF",
+        margin=dict(l=20, r=20, t=45, b=20),
+        height=360,
+    )
+    st.plotly_chart(fig_pc, use_container_width=True)
+
+with col_p2:
+    fig_pp = go.Figure()
+    fig_pp.add_trace(
+        go.Scatter(
+            x=pareto_p["cum_products_pct"],
+            y=pareto_p["cum_revenue_pct"],
+            mode="lines",
+            name="Productos",
+            line=dict(color="#1A1D1A", width=3),
+            fill="tozeroy",
+            fillcolor="rgba(26, 29, 26, 0.07)",
+        )
+    )
+    fig_pp.add_hline(y=80, line_dash="dot", line_color="#B4430B", annotation_text="80% ingresos")
+    fig_pp.add_vline(
+        x=top_p_pct,
+        line_dash="dot",
+        line_color="#B4430B",
+        annotation_text=f"{top_p_pct:.1f}% SKUs",
+    )
+    fig_pp.update_layout(
+        title="Curva Pareto · Productos (SKUs)",
+        xaxis_title="% acumulado de SKUs",
+        yaxis_title="% acumulado de ingresos netos",
+        plot_bgcolor="#FFFFFF",
+        paper_bgcolor="#FFFFFF",
+        margin=dict(l=20, r=20, t=45, b=20),
+        height=360,
+    )
+    st.plotly_chart(fig_pp, use_container_width=True)
+
+# Section 2: Cancellations Impact
+st.markdown('<div class="section-header">2. Impacto de Cancelaciones por Mes, País y Producto</div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="section-caption">Dónde se concentra la pérdida de £1.46M en facturas anuladas (prefijo C).</div>',
+    unsafe_allow_html=True,
+)
+
+col_c1, col_c2 = st.columns([1.2, 1])
+
+with col_c1:
+    fig_m = go.Figure()
+    fig_m.add_trace(
+        go.Bar(
+            x=monthly["invoice_month"],
+            y=monthly["net_revenue"],
+            name="Ingreso Neto (£)",
+            marker_color="#0E4B38",
+        )
+    )
+    fig_m.add_trace(
+        go.Bar(
+            x=monthly["invoice_month"],
+            y=monthly["cancelled_revenue"],
+            name="Cancelado (£)",
+            marker_color="#B4430B",
+        )
+    )
+    fig_m.update_layout(
+        title="Evolución Mensual: Ingreso Neto vs. Cancelado",
+        barmode="stack",
+        plot_bgcolor="#FFFFFF",
+        paper_bgcolor="#FFFFFF",
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        margin=dict(l=20, r=20, t=55, b=20),
+        height=370,
+    )
+    st.plotly_chart(fig_m, use_container_width=True)
+
+with col_c2:
+    top_cancel_display = cancelled_products.copy()
+    top_cancel_display["label"] = top_cancel_display["stock_code"] + " · " + top_cancel_display["description"].str.slice(0, 26)
+    fig_cp = px.bar(
+        top_cancel_display.sort_values("cancelled_revenue", ascending=True),
+        x="cancelled_revenue",
+        y="label",
+        orientation="h",
+        color="cancellation_rate_pct",
+        color_continuous_scale=["#E7B89E", "#B4430B"],
+        labels={"cancelled_revenue": "Monto Cancelado (£)", "label": "", "cancellation_rate_pct": "% Cancelado"},
+        title="Top 10 SKUs por Monto Cancelado",
+    )
+    fig_cp.update_layout(
+        plot_bgcolor="#FFFFFF",
+        paper_bgcolor="#FFFFFF",
+        margin=dict(l=20, r=20, t=45, b=20),
+        height=370,
+    )
+    st.plotly_chart(fig_cp, use_container_width=True)
+
+with st.expander("Ver desglose por país (mercados con ≥ £20k brutos)"):
+    st.dataframe(
+        countries.style.format(
+            {
+                "gross_revenue": "£{:,.2f}",
+                "cancelled_revenue": "£{:,.2f}",
+                "net_revenue": "£{:,.2f}",
+                "cancellation_rate_pct": "{:.2f}%",
+            }
+        ),
+        use_container_width=True,
+        hide_index=True,
+    )
+
+# Section 3: RFM Segmentation
+st.markdown('<div class="section-header">3. Segmentación RFM de Cartera</div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="section-caption">Clasificación por Recencia, Frecuencia y Valor Monetario (quintiles 1–5) sobre clientes identificados.</div>',
+    unsafe_allow_html=True,
+)
+
+col_r1, col_r2 = st.columns([1.1, 1])
+
+with col_r1:
+    fig_rfm = px.bar(
+        rfm_summary.sort_values("revenue_pct", ascending=True),
+        x="revenue_pct",
+        y="segment",
+        orientation="h",
+        text="revenue_pct",
+        color="segment",
+        color_discrete_map={
+            "Champions": "#0E4B38",
+            "Loyal Customers": "#2D6A56",
+            "Potential Loyalists": "#5E8B7B",
+            "New Customers": "#8FB3A5",
+            "Need Attention": "#C49A6C",
+            "At Risk": "#C86432",
+            "Cant Lose Them": "#B4430B",
+            "Hibernating": "#9A9E98",
+        },
+        labels={"revenue_pct": "% del Ingreso", "segment": ""},
+        title="Participación de Ingresos por Segmento RFM",
+    )
+    fig_rfm.update_traces(texttemplate="%{text:.1f}%", textposition="outside", showlegend=False)
+    fig_rfm.update_layout(
+        plot_bgcolor="#FFFFFF",
+        paper_bgcolor="#FFFFFF",
+        margin=dict(l=20, r=40, t=45, b=20),
+        height=370,
+    )
+    st.plotly_chart(fig_rfm, use_container_width=True)
+
+with col_r2:
+    st.dataframe(
+        rfm_summary[
+            [
+                "segment",
+                "customers_count",
+                "customers_pct",
+                "revenue_pct",
+                "median_recency",
+                "median_frequency",
+                "median_monetary",
+            ]
+        ].rename(
+            columns={
+                "segment": "Segmento",
+                "customers_count": "Clientes",
+                "customers_pct": "% Clientes",
+                "revenue_pct": "% Ingreso",
+                "median_recency": "Recencia Med. (d)",
+                "median_frequency": "Frecuencia Med.",
+                "median_monetary": "Gasto Med. (£)",
+            }
+        ).style.format(
+            {
+                "Clientes": "{:,}",
+                "% Clientes": "{:.1f}%",
+                "% Ingreso": "{:.1f}%",
+                "Recencia Med. (d)": "{:.0f}",
+                "Frecuencia Med.": "{:.0f}",
+                "Gasto Med. (£)": "£{:,.0f}",
+            }
+        ),
+        use_container_width=True,
+        hide_index=True,
+        height=370,
+    )
+
+# Section 4: Key Takeaways
+st.markdown('<div class="section-header">4. Conclusiones y Recomendaciones</div>', unsafe_allow_html=True)
+col_t1, col_t2 = st.columns(2)
+with col_t1:
+    st.markdown(
+        """
+        <div class="insight-box">
+            <strong>1. Programa VIP para el 23% clave (Champions):</strong><br>
+            1,332 clientes Champions (22.8%) generan el <strong>68.7% del ingreso</strong> (£11.72M) con una mediana de 11 compras.
+            Proteger su retención y ofrecer condiciones mayoristas escalonadas tiene el mayor retorno inmediato.
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+with col_t2:
+    st.markdown(
+        """
+        <div class="insight-box alert">
+            <strong>2. Control de anulaciones masivas y reactivación:</strong><br>
+            Solo 2 SKUs con pedidos anómalos anulados (<code>23843</code> y <code>23166</code>) explican <strong>£245.9k</strong> perdidos.
+            Además, <strong>1,495 clientes</strong> en <em>At Risk</em> y <em>Cant Lose Them</em> (£2.06M históricos) llevan &gt;330 días inactivos y requieren campaña de reactivación.
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
