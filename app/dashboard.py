@@ -418,7 +418,7 @@ with tab_cancel:
             color="cancellation_rate_pct",
             color_continuous_scale=["#E7B89E", "#B4430B"],
             labels={"cancelled_revenue": "Monto Cancelado (£)", "label": "", "cancellation_rate_pct": "% Cancelado"},
-            title="Top 10 SKUs por Monto Cancelado",
+            title="Top 10 Productos por Monto Cancelado",
         )
         fig_cp.update_layout(
             plot_bgcolor="#FFFFFF",
@@ -428,14 +428,52 @@ with tab_cancel:
         )
         st.plotly_chart(fig_cp, width="stretch")
 
+    country_es = {
+        "United Kingdom": "Reino Unido",
+        "EIRE": "Irlanda",
+        "Netherlands": "Países Bajos",
+        "Germany": "Alemania",
+        "France": "Francia",
+        "Australia": "Australia",
+        "Switzerland": "Suiza",
+        "Spain": "España",
+        "Sweden": "Suecia",
+        "Denmark": "Dinamarca",
+        "Belgium": "Bélgica",
+        "Norway": "Noruega",
+        "Portugal": "Portugal",
+        "Italy": "Italia",
+        "Channel Islands": "Islas del Canal",
+        "Finland": "Finlandia",
+        "Japan": "Japón",
+        "Cyprus": "Chipre",
+        "Austria": "Austria",
+        "Poland": "Polonia",
+        "Unspecified": "Sin especificar",
+    }
+    countries_display = countries.copy()
+    countries_display["country"] = countries_display["country"].replace(country_es)
+
     with st.expander("Ver desglose por país (mercados con ≥ £20k brutos)"):
         st.dataframe(
-            countries.style.format(
+            countries_display.rename(
+                columns={
+                    "country": "País",
+                    "customers_count": "Clientes",
+                    "sales_invoices": "Facturas",
+                    "gross_revenue": "Ingreso Bruto (£)",
+                    "cancelled_revenue": "Cancelado (£)",
+                    "net_revenue": "Ingreso Neto (£)",
+                    "cancellation_rate_pct": "% Cancelado",
+                }
+            ).style.format(
                 {
-                    "gross_revenue": "£{:,.2f}",
-                    "cancelled_revenue": "£{:,.2f}",
-                    "net_revenue": "£{:,.2f}",
-                    "cancellation_rate_pct": "{:.2f}%",
+                    "Clientes": "{:,}",
+                    "Facturas": "{:,}",
+                    "Ingreso Bruto (£)": "£{:,.2f}",
+                    "Cancelado (£)": "£{:,.2f}",
+                    "Ingreso Neto (£)": "£{:,.2f}",
+                    "% Cancelado": "{:.2f}%",
                 }
             ),
             width="stretch",
@@ -480,25 +518,38 @@ with tab_rfm:
             unsafe_allow_html=True,
         )
 
+    segment_es = {
+        "Champions": "Campeones",
+        "Loyal Customers": "Clientes Leales",
+        "Potential Loyalists": "Leales Potenciales",
+        "New Customers": "Clientes Nuevos",
+        "Need Attention": "Requieren Atención",
+        "At Risk": "En Riesgo",
+        "Cant Lose Them": "No Podemos Perderlos",
+        "Hibernating": "Hibernando",
+    }
+    rfm_display = rfm_summary.copy()
+    rfm_display["segment"] = rfm_display["segment"].replace(segment_es)
+
     col_r1, col_r2 = st.columns([1.1, 1])
 
     with col_r1:
         fig_rfm = px.bar(
-            rfm_summary.sort_values("revenue_pct", ascending=True),
+            rfm_display.sort_values("revenue_pct", ascending=True),
             x="revenue_pct",
             y="segment",
             orientation="h",
             text="revenue_pct",
             color="segment",
             color_discrete_map={
-                "Champions": "#0E4B38",
-                "Loyal Customers": "#2D6A56",
-                "Potential Loyalists": "#5E8B7B",
-                "New Customers": "#8FB3A5",
-                "Need Attention": "#C49A6C",
-                "At Risk": "#C86432",
-                "Cant Lose Them": "#B4430B",
-                "Hibernating": "#9A9E98",
+                "Campeones": "#0E4B38",
+                "Clientes Leales": "#2D6A56",
+                "Leales Potenciales": "#5E8B7B",
+                "Clientes Nuevos": "#8FB3A5",
+                "Requieren Atención": "#C49A6C",
+                "En Riesgo": "#C86432",
+                "No Podemos Perderlos": "#B4430B",
+                "Hibernando": "#9A9E98",
             },
             labels={"revenue_pct": "% del Ingreso", "segment": ""},
             title="Participación de Ingresos por Segmento RFM",
@@ -507,6 +558,7 @@ with tab_rfm:
         fig_rfm.update_layout(
             plot_bgcolor="#FFFFFF",
             paper_bgcolor="#FFFFFF",
+            xaxis_range=[0, 82],
             margin=dict(l=20, r=40, t=45, b=20),
             height=370,
         )
@@ -514,7 +566,7 @@ with tab_rfm:
 
     with col_r2:
         st.dataframe(
-            rfm_summary[
+            rfm_display[
                 [
                     "segment",
                     "customers_count",
@@ -555,8 +607,8 @@ with tab_insights:
         ("2. Pregunta de negocio", "¿Qué porcentaje de clientes y productos concentra el 80% de los ingresos netos, cuánto dinero se pierde por cancelaciones y cómo priorizar la cartera con RFM?"),
         ("3. Datos", "1,027,015 registros limpios de venta y devolución (2009–2011) consolidados desde el libro Excel de UCI, deduplicados en DuckDB y validados con pytest."),
         ("4. Análisis", "Se eliminaron 34,335 duplicados del solapamiento entre hojas, se separaron productos de catálogo de cargos operativos (POST, DOT, AMAZONFEE) y se calcularon curvas Pareto 80/20, tasa de cancelación y puntajes RFM por quintiles."),
-        ("5. Hallazgos", "(1) El 23.7% de los clientes y el 22.1% de los productos concentran el 80% del ingreso neto. (2) Se pierden £1.46M (7.15% del bruto) en cancelaciones, con £245.9k concentrados en solo 2 productos. (3) Los Champions (22.8%) aportan el 68.7% del ingreso, mientras 1,495 clientes At Risk / Cant Lose Them (£2.06M) llevan >330 días sin comprar."),
-        ("6. Recomendación", "Implementar fidelización VIP para los 1,332 clientes Champions, alertas preventivas para pedidos anómalos de alto volumen y campaña de reactivación dirigida al grupo Cant Lose Them (267 clientes con £2,117 de gasto mediano)."),
+        ("5. Hallazgos", "(1) El 23.7% de los clientes y el 22.1% de los productos concentran el 80% del ingreso neto. (2) Se pierden £1.46M (7.15% del bruto) en cancelaciones, con £245.9k concentrados en solo 2 productos. (3) Los Campeones (22.8%) aportan el 68.7% del ingreso, mientras 1,495 clientes En Riesgo / No Podemos Perderlos (£2.06M) llevan >330 días sin comprar."),
+        ("6. Recomendación", "Implementar fidelización VIP para los 1,332 clientes Campeones, alertas preventivas para pedidos anómalos de alto volumen y campaña de reactivación dirigida al grupo No Podemos Perderlos (267 clientes con £2,117 de gasto mediano)."),
         ("7. Aprendizajes", "Sin deduplicar el solapamiento anual ni separar cargos administrativos de productos reales, las métricas de catálogo y Pareto se distorsionan. Próxima iteración: análisis de cohortes mensuales y afinidad de productos."),
     ]
     for title, body in sections:
