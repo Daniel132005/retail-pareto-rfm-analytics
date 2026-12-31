@@ -172,6 +172,24 @@ html, body, [class*="css"] {
     border-bottom: 2.5px solid #0E4B38 !important;
     font-weight: 600;
 }
+
+.case-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E2DC;
+    border-left: 3.5px solid #0E4B38;
+    border-radius: 8px;
+    padding: 0.95rem 1.2rem;
+    margin-bottom: 0.75rem;
+}
+
+.case-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0E4B38;
+}
 </style>
 """
 
@@ -277,7 +295,7 @@ with c4:
     )
 
 tab_pareto, tab_cancel, tab_rfm, tab_insights = st.tabs(
-    ["📊 Concentración 80/20", "❌ Cancelaciones", "🎯 Grupos de Clientes (RFM)", "💡 Conclusiones"]
+    ["Concentración 80/20", "Cancelaciones", "Grupos de Clientes (RFM)", "Conclusiones"]
 )
 
 with tab_pareto:
@@ -532,27 +550,32 @@ with tab_rfm:
         )
 
 with tab_insights:
-    st.markdown('<div class="section-header">Conclusiones y Recomendaciones</div>', unsafe_allow_html=True)
-    col_t1, col_t2 = st.columns(2)
-    with col_t1:
+    sections = [
+        ("1. Contexto", "Online Retail II recoge dos años de transacciones de una distribuidora online británica con clientes mayoristas y minoristas en más de 40 países."),
+        ("2. Pregunta de negocio", "¿Qué porcentaje de clientes y productos concentra el 80% de los ingresos netos, cuánto dinero se pierde por cancelaciones y cómo priorizar la cartera con RFM?"),
+        ("3. Datos", "1,027,015 registros limpios de venta y devolución (2009–2011) consolidados desde el libro Excel de UCI, deduplicados en DuckDB y validados con pytest."),
+        ("4. Análisis", "Se eliminaron 34,335 duplicados del solapamiento entre hojas, se separaron productos de catálogo de cargos operativos (POST, DOT, AMAZONFEE) y se calcularon curvas Pareto 80/20, tasa de cancelación y puntajes RFM por quintiles."),
+        ("5. Hallazgos", "(1) El 23.7% de los clientes y el 22.1% de los productos concentran el 80% del ingreso neto. (2) Se pierden £1.46M (7.15% del bruto) en cancelaciones, con £245.9k concentrados en solo 2 productos. (3) Los Champions (22.8%) aportan el 68.7% del ingreso, mientras 1,495 clientes At Risk / Cant Lose Them (£2.06M) llevan >330 días sin comprar."),
+        ("6. Recomendación", "Implementar fidelización VIP para los 1,332 clientes Champions, alertas preventivas para pedidos anómalos de alto volumen y campaña de reactivación dirigida al grupo Cant Lose Them (267 clientes con £2,117 de gasto mediano)."),
+        ("7. Aprendizajes", "Sin deduplicar el solapamiento anual ni separar cargos administrativos de productos reales, las métricas de catálogo y Pareto se distorsionan. Próxima iteración: análisis de cohortes mensuales y afinidad de productos."),
+    ]
+    for title, body in sections:
         st.markdown(
-            """
-            <div class="insight-box">
-                <strong>1. Programa VIP para el 23% clave (Champions):</strong><br>
-                1,332 clientes Champions (22.8%) generan el <strong>68.7% del ingreso</strong> (£11.72M) con una mediana de 11 compras.
-                Proteger su retención y ofrecer condiciones mayoristas escalonadas tiene el mayor retorno inmediato.
+            f"""
+            <div class="case-card">
+                <div class="case-num">{title}</div>
+                <div style="margin-top:0.35rem; color:#2D312C; line-height:1.5;">{body}</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
-    with col_t2:
-        st.markdown(
-            """
-            <div class="insight-box alert">
-                <strong>2. Control de anulaciones masivas y reactivación:</strong><br>
-                Solo 2 SKUs con pedidos anómalos anulados (<code>23843</code> y <code>23166</code>) explican <strong>£245.9k</strong> perdidos.
-                Además, <strong>1,495 clientes</strong> en <em>At Risk</em> y <em>Cant Lose Them</em> (£2.06M históricos) llevan &gt;330 días inactivos y requieren campaña de reactivación.
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+
+st.markdown(
+    '<div style="margin-top:1.5rem; padding-top:0.8rem; border-top:1px solid #E5E2DC; '
+    'display:flex; justify-content:space-between; font-family:JetBrains Mono, monospace; '
+    'font-size:0.74rem; color:#6B706A;">'
+    '<span>Fuente: Online Retail II (UCI ML Repository) · Datos reales 2009–2011</span>'
+    '<span>Pipeline: DuckDB + pandas + pytest · 1,027,015 registros sanitizados</span>'
+    "</div>",
+    unsafe_allow_html=True,
+)
