@@ -425,11 +425,42 @@ with tab_cancel:
         )
 
 with tab_rfm:
-    st.markdown('<div class="section-header">Segmentación RFM de Cartera</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header">Segmentación de Clientes (RFM)</div>', unsafe_allow_html=True)
     st.markdown(
-        '<div class="section-caption">Clasificación por Recencia, Frecuencia y Valor Monetario (quintiles 1–5) sobre clientes identificados.</div>',
+        '<div class="section-caption">Agrupamos a los clientes identificados en puntajes del 1 al 5 según tres criterios de compra:</div>',
         unsafe_allow_html=True,
     )
+    rfm_d1, rfm_d2, rfm_d3 = st.columns(3)
+    with rfm_d1:
+        st.markdown(
+            """
+            <div class="insight-box">
+                <strong>R · Recencia</strong><br>
+                ¿Hace cuántos días fue su última compra? (Menor cantidad de días = mayor puntaje).
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with rfm_d2:
+        st.markdown(
+            """
+            <div class="insight-box">
+                <strong>F · Frecuencia</strong><br>
+                ¿Cuántas facturas distintas ha comprado en el período analizado?
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with rfm_d3:
+        st.markdown(
+            """
+            <div class="insight-box">
+                <strong>M · Valor Monetario</strong><br>
+                ¿Cuánto dinero ha gastado en total en productos del catálogo?
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
     col_r1, col_r2 = st.columns([1.1, 1])
 
